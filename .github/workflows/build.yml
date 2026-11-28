@@ -15,9 +15,7 @@ jobs:
         shell: bash
         run: |
           set -e
-
           echo "Searching for APK ZIP..."
-
           mkdir -p "$GITHUB_WORKSPACE/extracted"
 
           ZIP_FILE=$(find "$GITHUB_WORKSPACE" \
@@ -29,14 +27,12 @@ jobs:
 
           if [ -z "$ZIP_FILE" ]; then
             echo "ERROR: No ZIP file found in repository."
-            echo "Files in repository:"
             find "$GITHUB_WORKSPACE" -maxdepth 3 -type f | sort
             exit 1
           fi
 
           echo "ZIP found:"
           echo "$ZIP_FILE"
-
           unzip -o "$ZIP_FILE" -d "$GITHUB_WORKSPACE/extracted"
 
           echo "Extracted files:"
@@ -46,37 +42,30 @@ jobs:
         shell: bash
         run: |
           set -e
-
           echo "Searching for Android project..."
 
           PROJECT_DIR=$(find "$GITHUB_WORKSPACE/extracted" \
             -type f \
             \( -name "settings.gradle" \
                -o -name "settings.gradle.kts" \) \
-            -print \
-            -quit \
-            | xargs -r dirname)
+            -print -quit | xargs -r dirname)
 
           if [ -z "$PROJECT_DIR" ]; then
             PROJECT_DIR=$(find "$GITHUB_WORKSPACE/extracted" \
               -type f \
               \( -name "build.gradle" \
                  -o -name "build.gradle.kts" \) \
-              -print \
-              -quit \
-              | xargs -r dirname)
+              -print -quit | xargs -r dirname)
           fi
 
           if [ -z "$PROJECT_DIR" ]; then
             echo "ERROR: Android project not found."
-            echo "Extracted directory:"
             find "$GITHUB_WORKSPACE/extracted" -maxdepth 5 -type f | sort
             exit 1
           fi
 
           echo "Android project found:"
           echo "$PROJECT_DIR"
-
           echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
 
       - name: Setup Java 17
@@ -94,9 +83,7 @@ jobs:
         shell: bash
         run: |
           set -e
-
           echo "Checking Android project..."
-
           find "$PROJECT_DIR/app/src/main" \
             -maxdepth 3 \
             -type f 2>/dev/null | sort || true
@@ -105,16 +92,13 @@ jobs:
         shell: bash
         run: |
           set -e
-
           MANIFEST="$PROJECT_DIR/app/src/main/AndroidManifest.xml"
 
           if [ -f "$MANIFEST" ]; then
             echo "Updating Android app label..."
-
             sed -i \
-              's/android:label="[^"]*"/android:label="Paper Bets"/g' \
+              's/android:label="[^"]*"/android:label="Roulette hack"/g' \
               "$MANIFEST"
-
             echo "Current manifest:"
             cat "$MANIFEST"
           fi
@@ -123,7 +107,6 @@ jobs:
         shell: bash
         run: |
           set -e
-
           MANIFEST="$PROJECT_DIR/app/src/main/AndroidManifest.xml"
 
           if [ ! -f "$MANIFEST" ]; then
@@ -133,11 +116,11 @@ jobs:
 
           if grep -q 'android:label=' "$MANIFEST"; then
             sed -i \
-              's/android:label="[^"]*"/android:label="Paper Bets"/g' \
+              's/android:label="[^"]*"/android:label="Roulette hack"/g' \
               "$MANIFEST"
           else
             sed -i \
-              's/<application /<application android:label="Paper Bets" /' \
+              's/<application /<application android:label="Roulette hack" /' \
               "$MANIFEST"
           fi
 
@@ -148,9 +131,7 @@ jobs:
         shell: bash
         run: |
           set -e
-
           cd "$PROJECT_DIR"
-
           echo "Building Android APK..."
 
           if [ -f "./gradlew" ]; then
@@ -164,14 +145,12 @@ jobs:
         shell: bash
         run: |
           set -e
-
           echo "Searching for generated APK..."
 
           APK=$(find "$PROJECT_DIR/app/build/outputs/apk" \
             -type f \
             -name "*.apk" \
-            -print \
-            -quit)
+            -print -quit)
 
           if [ -z "$APK" ]; then
             echo "ERROR: APK was not generated."
@@ -181,12 +160,11 @@ jobs:
 
           echo "APK found:"
           echo "$APK"
-
           echo "APK_PATH=$APK" >> "$GITHUB_ENV"
 
-      - name: Upload Paper Bets APK
+      - name: Upload Roulette hack APK
         uses: actions/upload-artifact@v4
         with:
-          name: Paper-Bets-APK
+          name: Roulette-hack-APK
           path: ${{ env.APK_PATH }}
           if-no-files-found: error
