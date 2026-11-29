@@ -97,7 +97,7 @@ jobs:
           if [ -f "$MANIFEST" ]; then
             echo "Updating Android app label..."
             sed -i \
-              's/android:label="[^"]*"/android:label="Roulette hack"/g' \
+              's/android:label="[^"]*"/android:label="24D spin"/g' \
               "$MANIFEST"
             echo "Current manifest:"
             cat "$MANIFEST"
@@ -116,11 +116,11 @@ jobs:
 
           if grep -q 'android:label=' "$MANIFEST"; then
             sed -i \
-              's/android:label="[^"]*"/android:label="Roulette hack"/g' \
+              's/android:label="[^"]*"/android:label="24D spin"/g' \
               "$MANIFEST"
           else
             sed -i \
-              's/<application /<application android:label="Roulette hack" /' \
+              's/<application /<application android:label="24D spin" /' \
               "$MANIFEST"
           fi
 
@@ -162,7 +162,7 @@ jobs:
           echo "$APK"
           echo "APK_PATH=$APK" >> "$GITHUB_ENV"
 
-      - name: Upload Roulette hack APK
+      - name: Upload 24D spin APK
         uses: actions/upload-artifact@v4
         with:
           name: Roulette-hack-APK
